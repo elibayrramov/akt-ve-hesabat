@@ -1,0 +1,7 @@
+flask>=3.1
+python-docx>=1.2
+pymupdf>=1.24
+pillow>=10
+comtypes>=1.4; sys_platform == "win32"
+openpyxl>=3.1
+waitress>=3.0

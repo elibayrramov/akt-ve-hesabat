@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    init: true
+    environment:
+      AKT_USER: ${AKT_USER:-akt}
+      AKT_PASSWORD: ${AKT_PASSWORD:-}
+    volumes:
+      - akt-data:/data
+    ports:
+      # Susmaya görə yalnız serverin özündən açılır; BIND=0.0.0.0 şəbəkəyə açır
+      - "${BIND:-127.0.0.1}:${PORT:-5050}:5050"
+    security_opt:
+      - no-new-privileges:true
+
+  # HTTPS: .env-də DOMAIN yazın, sonra `docker compose --profile https up -d --build`
+  caddy:
+    image: caddy:2-alpine
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [app]
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to app:5050
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  akt-data:
+  caddy-data:
